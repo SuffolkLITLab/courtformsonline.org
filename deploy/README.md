@@ -1,17 +1,14 @@
-# AskLit static frontend on Fly.io
+# AskLit frontend hosting
 
-Deploy this static export to the Suffolk LIT Lab organization:
+The duplicate `asklit-chat` Fly app was retired on December 3, 2026. Its former
+`asklit-chat.fly.dev` URLs are no longer available, and its Fly deployment
+configuration has been removed.
 
-```sh
-fly deploy --config fly.asklit.toml --remote-only --ha=false
-```
+CourtFormsOnline serves the AskLit components through its existing static
+hosting. They call `https://asklit.suffolklitlab.org` directly; no separate chat
+VM is required. Existing CourtFormsOnline hosting, DNS, and embedded assistants
+are unchanged. Studio also provides its own published chat pages.
 
-`Dockerfile.asklit` builds the Next.js export with
-`NEXT_PUBLIC_ASKLIT_API_URL=https://asklit.suffolklitlab.org` and serves `out/` using
-unprivileged nginx. The public page is https://asklit-chat.fly.dev/asklit; pass
-`?bot=BOT_ID` to open an assistant. No API keys or Supabase credentials belong
-in this image. `.env*` files are excluded from the Docker build context.
-
-This deployment does not change courtformsonline.org DNS or its existing hosting.
-See the AskLit repository's `docs/fly-hosted-deployment.md` for the Python API,
-background worker, Supabase, and OAuth configuration.
+The generic static-export Dockerfile remains available for other hosting needs.
+See `docs/asklit-integration.md` for the direct integration and the AskLit
+repository's `docs/fly-hosted-deployment.md` for backend operations.
