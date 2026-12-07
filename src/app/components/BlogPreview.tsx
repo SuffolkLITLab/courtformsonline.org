@@ -43,7 +43,7 @@ export default async function BlogPreview({
   }
 
   return (
-    <section className="py-5 bg-light">
+    <section id="news-section" className="py-5">
       <div className="container">
         <h2 className="text-center mb-4">
           {message(locale, 'home.latestNews')}

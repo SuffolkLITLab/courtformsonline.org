@@ -1,6 +1,5 @@
 import { fetchInterviews } from '../../data/fetchInterviewData';
 import type { Locale } from '../../i18n/messages';
-import AffiliatesSection from './AffiliatesSection';
 import BlogPreview from './BlogPreview';
 import HeroSection from './HeroSection';
 import HowItWorksSection from './HowItWorksSection';
@@ -37,7 +36,6 @@ export default async function JurisdictionLanding({
       />
       <HowToUseFormsSection locale={locale} />
       <BlogPreview locale={locale} />
-      <AffiliatesSection locale={locale} />
     </div>
   );
 }

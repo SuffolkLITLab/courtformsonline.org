@@ -31,8 +31,9 @@ h5 {
   padding-top: 0 !important;
 }
 
-/* Removes body bottom padding if the last child element is the affiliates section. */
-.body-container:has(#affiliates-section:last-child) {
+/* Removes body bottom padding if the last child element is the how-to-use or news section. */
+.body-container:has(#how-to-use-forms-section:last-child),
+.body-container:has(#news-section:last-child) {
   padding-bottom: 0 !important;
 }
 
