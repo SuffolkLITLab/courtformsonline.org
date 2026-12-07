@@ -4,6 +4,8 @@
 
 :root {
   --bs-font-sans-serif: var(--font-albert-sans);
+  --bs-light: #fbfafe;
+  --bs-light-rgb: 251, 250, 254;
 }
 
 h1,

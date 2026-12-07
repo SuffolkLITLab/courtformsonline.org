@@ -8,7 +8,7 @@ export default function Footer({ locale = 'en' }: { locale?: Locale }) {
     <footer
       id="footer"
       role="contentinfo"
-      className={styles.Footer + ' text-center py-4'}
+      className={styles.Footer + ' text-center pt-5 pb-4 bg-light'}
     >
       <div className="container">
         <div className="row">

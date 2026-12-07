@@ -101,7 +101,10 @@ export default async function BlogIndex({ locale }: { locale: Locale }) {
       {syndicatedFeeds.map(
         (feed) =>
           feed.posts.length > 0 && (
-            <div key={feed.name} className={styles.syndicatedSection}>
+            <div
+              key={feed.name}
+              className={styles.syndicatedSection + ' card bg-light'}
+            >
               <h2 className={styles.syndicatedTitle}>
                 {message(locale, 'home.moreNewsFrom', { name: feed.name })}
               </h2>

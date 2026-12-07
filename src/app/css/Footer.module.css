@@ -1,5 +1,5 @@
 .Footer {
-  background-color: #fbfafe;
+  border-top: 1px solid var(--bs-border-color-translucent);
 }
 
 .SuffolkLogo {

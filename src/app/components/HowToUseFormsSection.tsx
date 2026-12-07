@@ -6,10 +6,7 @@ export default function HowToUseFormsSection({
   locale = 'en',
 }: { locale?: Locale } = {}) {
   return (
-    <section
-      id="how-to-use-forms-section"
-      className={styles.HowToUseFormsSection + ' py-4'}
-    >
+    <section id="how-to-use-forms-section" className="py-5">
       <div className="container">
         <h2 className="mb-4">{message(locale, 'home.guidesHeading')}</h2>
         <div className="row">

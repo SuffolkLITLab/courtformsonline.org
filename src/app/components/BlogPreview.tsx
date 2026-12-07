@@ -43,7 +43,7 @@ export default async function BlogPreview({
   }
 
   return (
-    <section id="news-section" className="py-5">
+    <section id="news-section" className="py-5 bg-light">
       <div className="container">
         <h2 className="text-center mb-4">
           {message(locale, 'home.latestNews')}
@@ -98,7 +98,7 @@ export default async function BlogPreview({
             (feed) =>
               feed.posts.length > 0 && (
                 <div key={feed.name} className="col-md-4 mb-4">
-                  <div className={styles.blogCard + ' card h-100'}>
+                  <div className={styles.blogCard + ' card h-100 bs-light'}>
                     <div className="card-header bg-white border-bottom-0 pt-4 pb-2">
                       <h3 className="h5 mb-0">
                         {message(locale, 'home.moreNewsFrom', {

@@ -159,7 +159,10 @@ const HeroSection = ({
   }, [results, showDescribe]);
 
   return (
-    <section id="hero-section" className={styles.HeroSection + ' py-5'}>
+    <section
+      id="hero-section"
+      className={styles.HeroSection + ' py-5 bg-light'}
+    >
       <div className="container">
         <div className="row gx-5">
           <div className="col-lg-6" id="hero-left">

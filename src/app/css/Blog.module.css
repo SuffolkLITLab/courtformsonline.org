@@ -6,10 +6,6 @@
   margin-bottom: 2rem;
 }
 
-.blogCard {
-  border: 1px solid #dee2e6;
-}
-
 /* 
 .blogCard:hover {
   transform: translateY(-2px);
@@ -32,7 +28,6 @@
 }
 
 .syndicatedSection {
-  background-color: #f8f9fa;
   border-radius: 0.5rem;
   padding: 1.5rem;
   margin-top: 2rem;
@@ -52,7 +47,7 @@
 
 .syndicatedItem {
   padding: 0.75rem 0;
-  border-bottom: 1px solid #dee2e6;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
 }
 
 .syndicatedItem:last-child {
@@ -103,7 +98,7 @@
 .blogPostHeader {
   margin-bottom: 2rem;
   padding-bottom: 1rem;
-  border-bottom: 1px solid #dee2e6;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
 }
 
 .blogPostTitle {

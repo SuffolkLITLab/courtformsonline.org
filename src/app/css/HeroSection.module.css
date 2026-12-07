@@ -1,5 +1,4 @@
 .HeroSection {
-  background-color: #fbfafe;
   overflow-x: clip;
 
   & textarea {

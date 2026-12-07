@@ -22,7 +22,7 @@
   max-width: calc(100vw - 2.5rem);
   height: 42rem;
   max-height: calc(var(--viewport-height, 100dvh) - 2.5rem);
-  border: 1px solid #dee2e6;
+  border: 1px solid var(--bs-border-color-translucent);
   border-radius: 1rem;
   box-shadow: 0 0.5rem 2rem #0004;
   overflow: hidden;
@@ -45,7 +45,7 @@
   align-items: center;
   flex-shrink: 0;
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid #dee2e6;
+  border-bottom: 1px solid var(--bs-border-color-translucent);
   background: #f8f9fa;
 }
 
