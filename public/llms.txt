@@ -6,8 +6,12 @@
 - [Bulk catalog](https://courtformsonline.org/forms.json) contains all public listings for offline indexing.
 - [Legal Issues Taxonomy (LIST)](https://taxonomy.legal/) explains the codes used in this catalog. For offline indexing, the [LIST JSON feed](https://www.taxonomy.legal/api/terms) provides codes, names and definitions.
 
-Choose the user's jurisdiction. Each topic lists the states with results. A detailed LIST code returns the whole category, identified by canonical_url. For example, /api/v1/ma/HO-02-00-00-00.json returns Massachusetts Housing, the same as /api/v1/ma/HO-00-00-00-00.json.
+Choose the user's jurisdiction. Each topic lists the states with results.
+
+Results currently include the entire matching category, usually a top-level topic, even for a detailed LIST code. The list can be long and include unrelated resources. For example, an eviction request at /api/v1/ma/HO-02-00-00-00.json returns all Massachusetts Housing resources. The canonical_url field identifies the category served.
+
+Before recommending a resource, check its title, description, list_codes and eligibility against the user's goal, role and stage of the case. For example, a tenant responding to a new eviction case needs different help from someone sealing a past eviction record. If no resource clearly fits, say so. If a missing detail would change the recommendation, ask a follow-up question.
 
 To request a category directly, use the longest matching index prefix after stripping trailing -00 segments. If none matches, use fallback_code (Other topics, OT-00-00-00-00). Use /api/v1/ma/all.json for every Massachusetts listing.
 
-Narrow the results using list_codes, descriptions and eligibility. Share the resource's Court Forms Online URL so the user can review the form before starting. A partial response means some provider data was unavailable.
+Share the resource's Court Forms Online URL so the user can review the form before starting. A partial response means some provider data was unavailable.

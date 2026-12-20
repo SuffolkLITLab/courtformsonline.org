@@ -100,7 +100,7 @@ export function discoveryIndex(catalog: Catalog[]) {
     resource_url: resourceUrl('{jurisdiction}', '{list_code}'),
     catalog_url: site + '/forms.json',
     instructions:
-      'Use the longest matching listed prefix after removing trailing -00 segments, or fallback_code for unmapped topics. Every category exists in every jurisdiction. Each topic lists states with results. Detailed LIST codes return the whole category. Check list_codes, description and eligibility before sharing a URL. Use all for every listing in a state.',
+      'Use the longest matching listed prefix after removing trailing -00 segments, or fallback_code for unmapped topics. Every category exists in every jurisdiction. Each topic lists states with results. Even detailed LIST codes return the entire category, usually a top-level topic. Results can be numerous and unrelated to the request. Check each resource’s title, description, list_codes and eligibility against the user’s goal, role and case stage. Recommend only clear matches. If none fit, say so. Use all for every listing in a state.',
     partial_states: catalog.filter((c) => c.partial).map((c) => c.state),
   };
 }
