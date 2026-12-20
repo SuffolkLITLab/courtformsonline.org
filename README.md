@@ -94,3 +94,43 @@ the revised English.
 The Spanish directories use Spanish titles and descriptions supplied by form
 providers when available. Interview links from those directories pass `lang=es`.
 The interview must support the language and use that argument to select it.
+
+## Public interview catalog
+
+The static export generates JSON alongside the form pages. No credentials or
+classification service are required. See [llms.txt](public/llms.txt) for
+retrieval instructions.
+
+- [Discovery index](https://courtformsonline.org/api/v1/index.json) lists every
+  category in `legalTopics` using its first configured code. Every state
+  has every category file. The `states` array indicates where a category has
+  listings. Empty categories return an empty `resources` array.
+- For eviction in Massachusetts, request [Housing](https://courtformsonline.org/api/v1/ma/HO-00-00-00-00.json).
+  Use the full five-part topic key in the URL. The [Cloudflare Worker](docs/discovery-worker.md)
+  also maps detailed codes to categories once its route is active. The
+  response includes the category's `canonical_url`. Check each resource's
+  normalized `list_codes`, description and eligibility for relevance.
+- To resolve a code locally, check `topics` first, then `aliases`. Replace
+  the rightmost nonzero numeric segment with `00` and repeat until a key
+  matches. Use an alias's target code. For example, `CO-07-02-01-00` maps
+  to Appeals at `CO-07-02-00-00`. Use `fallback_code` for unmapped codes.
+  Other topics includes unclassified forms and any listing with at least one
+  unmapped LIST code, even when it also appears in another category.
+- [All Massachusetts listings](https://courtformsonline.org/api/v1/ma/all.json)
+  includes forms without LIST codes. Replace `ma` with any jurisdiction key.
+- [Bulk catalog](https://courtformsonline.org/forms.json) contains one resource
+  per public landing page. The same interview can serve multiple states.
+  Use `url` as the listing key within a snapshot. Title changes can change it.
+
+Each resource includes the jurisdiction, title, description, landing page URL,
+provider, LIST codes and reported languages. Optional fields include
+`estimated_minutes`, `eligibility` and `documents`. Missing metadata means
+unknown. State files flag incomplete provider fetches with `partial`. The
+index and bulk catalog list affected states in `partial_states`. Avoid treating
+missing listings in those states as deletions.
+
+Run `npm run build` for production exports. The build fetches each provider
+once with retries and shares a temporary snapshot across Next.js processes.
+This keeps the pages, sitemap and JSON files consistent when a provider is
+unavailable. The snapshot stays outside the public export and is removed
+after the build. Development requests still use live provider data.

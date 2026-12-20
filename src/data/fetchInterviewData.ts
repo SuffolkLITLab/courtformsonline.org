@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { supplementalCatalogMetadata } from '../config/supplementalCatalogMetadata.config';
 import { formSources, pathToServerConfig } from '../config/formSources.config';
 import { legalTopics } from '../config/topics.config';
@@ -156,7 +157,35 @@ async function fetchJsonWithRetry(url: string): Promise<Data> {
   throw lastError;
 }
 
+type ProviderSnapshot = Record<string, Data | null>;
+
+export async function fetchProviderSnapshot(): Promise<ProviderSnapshot> {
+  const results = await Promise.all(
+    formSources.docassembleServers.map(fetchLiveProvider)
+  );
+  return Object.fromEntries(
+    results.map(({ server, data, error }) => {
+      if (error) console.error('Catalog unavailable:', server.name, error);
+      return [server.key, data ?? null];
+    })
+  );
+}
+
+let snapshot: ProviderSnapshot | undefined;
+
 async function fetchServerInterviews(
+  server: ServerConfig
+): Promise<ServerFetchResult> {
+  const file = process.env.CFO_PROVIDER_SNAPSHOT;
+  if (!file) return fetchLiveProvider(server);
+  snapshot ??= JSON.parse(readFileSync(file, 'utf8'));
+  const data = snapshot[server.key];
+  return data
+    ? { server, data }
+    : { server, error: new Error('Provider missing from build snapshot') };
+}
+
+async function fetchLiveProvider(
   server: ServerConfig
 ): Promise<ServerFetchResult> {
   const url = new URL(`${server.url}/list`);

@@ -5,7 +5,7 @@
   "scripts": {
     "dev": "NODE_EXTRA_CA_CERTS=./certificates/godaddy-dv-r1-chain.pem next",
     "prebuild": "node ./scripts/copyBlogImages.js",
-    "build": "next build",
+    "build": "node scripts/build.cjs",
     "start": "serve out",
     "lint": "next lint",
     "format": "prettier --write .",
@@ -13,6 +13,8 @@
     "prepare": "husky install",
     "test": "jest",
     "test:watch": "jest --watch",
+    "discovery:check": "wrangler deploy --dry-run --config workers/list-discovery/wrangler.jsonc",
+    "discovery:deploy": "wrangler deploy --config workers/list-discovery/wrangler.jsonc",
     "worker:dev": "wrangler dev --config workers/form-search/wrangler.jsonc --port 8787",
     "worker:deploy": "wrangler deploy --config workers/form-search/wrangler.jsonc"
   },
