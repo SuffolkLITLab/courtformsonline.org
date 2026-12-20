@@ -94,3 +94,32 @@ the revised English.
 The Spanish directories use Spanish titles and descriptions supplied by form
 providers when available. Interview links from those directories pass `lang=es`.
 The interview must support the language and use that argument to select it.
+
+## Public interview catalog
+
+The static export generates JSON alongside the form pages. No credentials or
+classification service are required. See [llms.txt](public/llms.txt) for
+retrieval instructions.
+
+- [Discovery index](https://courtformsonline.org/api/v1/index.json) lists the
+  jurisdictions and represented LIST codes, including their parent topics.
+  Codes absent from the bundled taxonomy use the code itself as the label.
+  Substitute a lowercase state key and a full uppercase code into
+  `resource_url`. Only combinations listed under each topic's `states` exist.
+- [Massachusetts eviction example](https://courtformsonline.org/api/v1/ma/HO-02-00-00-00.json)
+  includes exact matches, descendants and forms tagged with a more general
+  ancestor below the top level. A housing-only tag cannot qualify a form for
+  an eviction query. For an unavailable code, try the closest listed parent
+  and check the resulting descriptions for relevance.
+- [All Massachusetts listings](https://courtformsonline.org/api/v1/ma/all.json)
+  includes forms without LIST codes. Replace `ma` with any jurisdiction key.
+- [Bulk catalog](https://courtformsonline.org/forms.json) contains one resource
+  per public landing page. The same interview can serve multiple states.
+  Use `url` as the listing key within a snapshot. Title changes can change it.
+
+Each resource includes the jurisdiction, title, description, landing page URL,
+provider, LIST codes and reported languages. Optional fields include
+`estimated_minutes`, `eligibility` and `documents`. Missing metadata means
+unknown. State files flag incomplete provider fetches with `partial`. The
+index and bulk catalog list affected states in `partial_states`. Avoid treating
+missing listings in those states as deletions.

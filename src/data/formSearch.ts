@@ -119,7 +119,7 @@ export function matchingTopics(
 }
 
 // Compare complete taxonomy segments, not text prefixes (02 and 03 are siblings).
-function listParts(code: string): string[] {
+export function listParts(code: string): string[] {
   if (!/^[A-Z]{2}(?:-\d{2}){4}$/.test(code)) return [];
   return code.replace(/(-00)+$/, '').split('-');
 }
