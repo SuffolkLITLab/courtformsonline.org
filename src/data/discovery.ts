@@ -8,6 +8,7 @@ import {
   fetchInterviews,
   type FetchInterviewsResult,
 } from './fetchInterviewData';
+import { legalTopics } from '../config/topics.config';
 import { listParts } from './formSearch';
 
 const site =
@@ -15,11 +16,43 @@ const site =
     /\/+$/,
     ''
   ) + prefix.replace(/\/+$/, '');
-const rows: { Code: string; Title: string }[] = parse(
+const rows: { Code: string }[] = parse(
   readFileSync(join(process.cwd(), 'list-taxonomy.csv')),
   { columns: true }
 );
-const titles = new Map(rows.map((row) => [row.Code, row.Title]));
+// The first configured code names each site's category. More specific
+// categories (e.g. Appeals under Courts) take priority when resolving URLs.
+const categories = legalTopics
+  .map((topic) => ({
+    ...topic,
+    code: topic.codes[0],
+    prefix: listParts(topic.codes[0]).join('-'),
+  }))
+  .sort((a, b) => b.prefix.length - a.prefix.length);
+const other = categories.find((topic) => topic.name === 'other')!;
+
+// Some CSV rows use a zero instead of the letter O in the topic prefix.
+// Serve both spellings so clients using the original CSV still work.
+function normalize(code: string) {
+  return code.replace(/^([A-Z])0-/, '$1O-');
+}
+
+export function categoryFor(code: string) {
+  const path = normalize(code);
+  return (
+    categories.find(
+      (c) => path === c.prefix || path.startsWith(c.prefix + '-')
+    ) ?? other
+  );
+}
+
+export const categoryCodes = categories.map((c) => c.code);
+export const taxonomyCodes = [
+  ...new Set([
+    ...categoryCodes,
+    ...rows.flatMap(({ Code }) => [Code, normalize(Code)]),
+  ]),
+];
 
 export function stateCatalog(state: string, result: FetchInterviewsResult) {
   // Keep the last occurrence per slug, just like getFormDetails.
@@ -52,23 +85,27 @@ export function stateCatalog(state: string, result: FetchInterviewsResult) {
       documents: m.form_titles.length ? m.form_titles : undefined,
     };
   });
-  const topics = new Set<string>();
-  for (const { list_codes } of resources) {
-    for (const code of list_codes) {
-      const parts = listParts(code);
-      while (parts.length) {
-        const parent = parts
-          .concat(Array(5 - parts.length).fill('00'))
-          .join('-');
-        if (titles.has(parent) || parent === code) topics.add(parent);
-        parts.pop();
-      }
-    }
-  }
+  // Use the same category membership as TopicLanding, including forms
+  // listed in multiple categories and the fallback for unclassified forms.
+  const groups = new Map(
+    categories.map(({ name, code }) => {
+      const slugs = new Set(
+        (result.interviewsByTopic[name] || []).map((form) =>
+          toUrlFriendlyString(form.title)
+        )
+      );
+      return [
+        code,
+        resources.filter((resource) =>
+          slugs.has(resource.url.split('/').pop()!)
+        ),
+      ] as const;
+    })
+  );
   return {
     state,
     resources,
-    topics,
+    groups,
     partial: result.hasFetchErrors || result.isError,
   };
 }
@@ -84,42 +121,35 @@ export function loadCatalog() {
 type Catalog = ReturnType<typeof stateCatalog>;
 
 export function discoveryIndex(catalog: Catalog[]) {
-  const codes = [...new Set(catalog.flatMap((c) => [...c.topics]))].sort();
   return {
     jurisdictions: Object.fromEntries(
       catalog.map((c) => [c.state, pathToServerConfig[c.state].name])
     ),
     topics: Object.fromEntries(
-      codes.map((code) => [
+      categories.map(({ code, long_name }) => [
         code,
         {
-          name: titles.get(code) || code,
-          states: catalog.filter((c) => c.topics.has(code)).map((c) => c.state),
+          name: long_name,
+          states: catalog
+            .filter((c) => c.groups.get(code)?.length)
+            .map((c) => c.state),
         },
       ])
     ),
-    resource_url: site + '/api/v1/{jurisdiction}/{list_code}.json',
+    fallback_code: other.code,
+    resource_url: resourceUrl('{jurisdiction}', '{list_code}'),
     catalog_url: site + '/forms.json',
     instructions:
-      'Choose a listed code for the state. If absent, replace trailing segments with 00 until a listed parent matches. Use all instead of a code for all state resources. Check descriptions and eligibility before sharing the landing page URL.',
+      'Use the longest matching listed prefix after removing trailing -00 segments, or fallback_code for unmapped topics. Every category exists in every jurisdiction. States lists where results are nonempty. Detailed LIST codes return the whole category. Check list_codes, description and eligibility before sharing a URL. Use all for every listing in a state.',
     partial_states: catalog.filter((c) => c.partial).map((c) => c.state),
   };
 }
 
 export function matchingResources(catalog: Catalog, code: string) {
   if (code === 'all') return catalog.resources;
-  const target = listParts(code).join('-');
-  // Include more specific tags and relevant ancestors, but a housing-only
-  // tag is too broad to establish a match for a specific eviction request.
-  return catalog.resources.filter((form) =>
-    form.list_codes.some((tag) => {
-      const parts = listParts(tag);
-      const path = parts.join('-');
-      return (
-        path === target ||
-        path.startsWith(target + '-') ||
-        (parts.length > 1 && target.startsWith(path + '-'))
-      );
-    })
-  );
+  return catalog.groups.get(categoryFor(code).code) || [];
+}
+
+export function resourceUrl(state: string, code: string) {
+  return site + '/api/v1/' + state + '/' + code + '.json';
 }

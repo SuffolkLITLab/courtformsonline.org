@@ -1,10 +1,13 @@
 /** @jest-environment node */
 import {
   discoveryIndex,
+  categoryFor,
+  taxonomyCodes,
   loadState,
   matchingResources,
 } from '../src/data/discovery';
 
+import { legalTopics } from '../src/config/topics.config';
 import { GET as indexRoute } from '../src/app/api/v1/index.json/route';
 import { GET as bulkRoute } from '../src/app/forms.json/route';
 import {
@@ -46,6 +49,8 @@ beforeAll(() => {
             interview('Answer', [], [defense]),
             interview('Seal', [sealing]),
             interview('Other', []),
+            interview('Accessibility', ['RI-03-02-04-00']),
+            interview('Guardianship', ['ES-03-03-00-00']),
             {
               ...interview('Hidden', [eviction]),
               metadata: { unlisted: true },
@@ -62,7 +67,7 @@ afterAll(() => {
 test('exports one public record per page and keeps unclassified resources', async () => {
   const state = await loadState('ma');
   const resources = matchingResources(state, 'all');
-  expect(resources).toHaveLength(5);
+  expect(resources).toHaveLength(7);
   expect(resources.find((r) => r.title === 'Other')?.list_codes).toEqual([]);
   expect(resources.find((r) => r.title === 'Eviction help')).toMatchObject({
     list_codes: ['CO-00-00-00-00', eviction],
@@ -72,50 +77,74 @@ test('exports one public record per page and keeps unclassified resources', asyn
   expect(JSON.stringify(resources)).not.toMatch(/Hidden|private/);
 });
 
-test('matches ancestors and descendants but excludes siblings and broad-only tags', async () => {
+test('resolves detailed codes to complete site categories', async () => {
   const state = await loadState('ma');
   const titles = (code: string) =>
     matchingResources(state, code)
       .map((r) => r.title)
       .sort();
-  expect(titles(defense)).toEqual(['Answer', 'Eviction help']);
-  expect(titles(eviction)).toEqual(['Answer', 'Eviction help', 'Seal']);
-  expect(titles(housing)).toHaveLength(4);
+  expect(titles(housing)).toEqual([
+    'Answer',
+    'Eviction help',
+    'General housing',
+    'Seal',
+  ]);
+  expect(titles(defense)).toEqual(titles(housing));
+  expect(titles(eviction)).toEqual(titles(housing));
+  expect(titles('FA-00-00-00-00')).toEqual(['Guardianship']);
+  expect(titles('ES-00-00-00-00')).toEqual(['Guardianship']);
+  expect(categoryFor('CO-07-02-01-00').name).toBe('appeals');
+  expect(categoryFor('H0-06-06-01-00').name).toBe('housing');
 });
 
-test('indexes available codes by state and reports partial data', async () => {
+test('unmapped LIST topics return the same Other group as unclassified forms', async () => {
+  const state = await loadState('ma');
+  const other = matchingResources(state, 'OT-00-00-00-00');
+  expect(other.map((r) => r.title).sort()).toEqual(['Accessibility', 'Other']);
+  expect(matchingResources(state, 'RI-03-02-04-00')).toEqual(other);
+  expect(matchingResources(state, 'ZZ-00-00-00-00')).toEqual(other);
+});
+
+test('indexes every configured topic and reports partial data', async () => {
   const ma = await loadState('ma');
   const me = await loadState('me');
   const index = discoveryIndex([ma, { ...me, partial: true }]);
-  expect(index.topics[eviction]).toEqual({
-    name: 'Eviction from a home',
-    states: ['ma'],
-  });
+  expect(Object.keys(index.topics).sort()).toEqual(
+    legalTopics.map((t) => t.codes[0]).sort()
+  );
+  expect(index.topics[housing]).toEqual({ name: 'Housing', states: ['ma'] });
+  expect(index.fallback_code).toBe('OT-00-00-00-00');
   expect(index.partial_states).toEqual(['me']);
 });
 
-test('advertises only exported topics and serves the same records as the bulk catalog', async () => {
+test('exports the complete taxonomy per state and identifies the canonical category', async () => {
   const index = await (await indexRoute()).json();
   const bulk = await (await bulkRoute()).json();
-  const routes = await generateStaticParams();
-  const advertised = Object.keys(index.jurisdictions).map(
-    (state) => state + '/all.json'
+  const routes = new Set(
+    (await generateStaticParams()).map(({ state, file }) => state + '/' + file)
   );
-  for (const code of Object.keys(index.topics)) {
-    for (const state of index.topics[code].states) {
-      advertised.push(state + '/' + code + '.json');
-    }
+  for (const state of Object.keys(index.jurisdictions)) {
+    expect(
+      ['all', ...taxonomyCodes, ...Object.keys(index.topics)].every((code) =>
+        routes.has(state + '/' + code + '.json')
+      )
+    ).toBe(true);
   }
-  expect(routes.map(({ state, file }) => state + '/' + file).sort()).toEqual(
-    advertised.sort()
-  );
-  const params = { state: 'ma', file: defense + '.json' };
-  const url = index.resource_url
-    .replace('{jurisdiction}', 'ma')
-    .replace('{list_code}', defense);
-  const response = await topicRoute(new Request(url), { params });
-  expect(response.headers.get('content-type')).toContain('application/json');
-  const result = await response.json();
-  expect(result.resources).toHaveLength(2);
+  async function query(code: string) {
+    const params = { state: 'ma', file: code + '.json' };
+    const url = index.resource_url
+      .replace('{jurisdiction}', 'ma')
+      .replace('{list_code}', code);
+    const response = await topicRoute(new Request(url), { params });
+    expect(response.headers.get('content-type')).toContain('application/json');
+    return response.json();
+  }
+  const result = await query(defense);
+  expect(result).toEqual(await query(housing));
+  expect(result.canonical_url).toMatch(/ma\/HO-00-00-00-00.json$/);
+  expect(result.resources).toHaveLength(4);
   expect(bulk.resources).toEqual(expect.arrayContaining(result.resources));
+  expect(await query('RI-03-02-04-00')).toEqual(
+    await query(index.fallback_code)
+  );
 });

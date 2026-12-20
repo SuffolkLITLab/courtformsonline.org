@@ -101,16 +101,22 @@ The static export generates JSON alongside the form pages. No credentials or
 classification service are required. See [llms.txt](public/llms.txt) for
 retrieval instructions.
 
-- [Discovery index](https://courtformsonline.org/api/v1/index.json) lists the
-  jurisdictions and represented LIST codes, including their parent topics.
-  Codes absent from the bundled taxonomy use the code itself as the label.
-  Substitute a lowercase state key and a full uppercase code into
-  `resource_url`. Only combinations listed under each topic's `states` exist.
+- [Discovery index](https://courtformsonline.org/api/v1/index.json) lists every
+  category in `legalTopics` using its first configured code. Every state
+  has every category file. The `states` array indicates where a category has
+  listings. Empty categories return an empty `resources` array.
 - [Massachusetts eviction example](https://courtformsonline.org/api/v1/ma/HO-02-00-00-00.json)
-  includes exact matches, descendants and forms tagged with a more general
-  ancestor below the top level. A housing-only tag cannot qualify a form for
-  an eviction query. For an unavailable code, try the closest listed parent
-  and check the resulting descriptions for relevance.
+  returns the full [Housing category](https://courtformsonline.org/api/v1/ma/HO-00-00-00-00.json).
+  Detailed codes in the bundled LIST taxonomy and public catalog are static
+  aliases. Each returns the category response with its `canonical_url`, so a
+  client can read it in one request. Use each resource's original `list_codes`
+  and description to narrow the results.
+- For a newer code, use the longest matching category prefix after removing
+  trailing `-00` segments. For example, `CO-07-02` maps to Appeals within
+  Courts. If no prefix matches, use `fallback_code` (Other topics,
+  `OT-00-00-00-00`). This includes unclassified forms and forms whose tags
+  match no site category. A listing can belong to multiple categories, as on
+  the site.
 - [All Massachusetts listings](https://courtformsonline.org/api/v1/ma/all.json)
   includes forms without LIST codes. Replace `ma` with any jurisdiction key.
 - [Bulk catalog](https://courtformsonline.org/forms.json) contains one resource

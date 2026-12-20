@@ -5,6 +5,8 @@
 - [Discovery index](https://courtformsonline.org/api/v1/index.json) lists jurisdictions, topic names, available states per code and a URL template.
 - [Bulk catalog](https://courtformsonline.org/forms.json) contains all public listings for offline indexing.
 
-Choose the user's jurisdiction and the most specific relevant code available in that state. For example, use /api/v1/ma/HO-02-00-00-00.json for eviction in Massachusetts. If a code is missing, replace the rightmost nonzero numeric segment with 00 and repeat until a listed parent matches. Use /api/v1/ma/all.json to include unclassified resources.
+Choose the user's jurisdiction. Each topic lists the states with results. A detailed LIST code returns the whole category, identified by canonical_url. For example, /api/v1/ma/HO-02-00-00-00.json returns Massachusetts Housing, the same as /api/v1/ma/HO-00-00-00-00.json.
 
-Results may include broader topics. Check the description and eligibility against the user's circumstances. Share the resource's Court Forms Online URL so the user can review the form before starting. A partial response means some provider data was unavailable.
+For codes outside the published taxonomy, use the longest matching index prefix after stripping trailing -00 segments. If none matches, use fallback_code (Other topics, OT-00-00-00-00). Use /api/v1/ma/all.json for every Massachusetts listing.
+
+Narrow the results using list_codes, descriptions and eligibility. Share the resource's Court Forms Online URL so the user can review the form before starting. A partial response means some provider data was unavailable.
