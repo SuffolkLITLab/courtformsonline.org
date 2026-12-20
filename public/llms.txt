@@ -4,6 +4,7 @@
 
 - [Discovery index](https://courtformsonline.org/api/v1/index.json) lists jurisdictions, topic names, available states per code and a URL template.
 - [Bulk catalog](https://courtformsonline.org/forms.json) contains all public listings for offline indexing.
+- [Legal Issues Taxonomy (LIST)](https://taxonomy.legal/) explains the codes used in this catalog. For offline indexing, the [LIST JSON feed](https://www.taxonomy.legal/api/terms) provides codes, names and definitions.
 
 Choose the user's jurisdiction. Each topic lists the states with results. A detailed LIST code returns the whole category, identified by canonical_url. For example, /api/v1/ma/HO-02-00-00-00.json returns Massachusetts Housing, the same as /api/v1/ma/HO-00-00-00-00.json.
 
