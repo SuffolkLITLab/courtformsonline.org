@@ -1,3 +1,8 @@
+import {
+  matchesListCode,
+  normalizeListCode,
+  listPrefix,
+} from '../../utils/listCodes';
 import { legalTopics } from '../../config/topics.config';
 
 function getTopicNames(
@@ -6,33 +11,21 @@ function getTopicNames(
 ): string[] {
   const topicNames = new Set<string>();
 
-  // Preprocess topics' codes by cleaning them
-  const topicsWithCleanCodes = legalTopics.map((topic) => ({
-    ...topic,
-    cleanedCodes: topic.codes.map((code) => code.replace(/(-00)+$/, '')),
-  }));
-
-  if (tags.length === 0) {
-    topicNames.add(defaultName);
-  } else {
-    tags.forEach((tag) => {
-      const cleanedTag = tag.replace(/(-00)+$/, '');
-      for (const topic of topicsWithCleanCodes) {
-        for (const cleanedCode of topic.cleanedCodes) {
-          if (cleanedTag.startsWith(cleanedCode)) {
-            topicNames.add(topic.name);
-            // We don't break here because multiple topics might match
-          }
-        }
-      }
-    });
-
-    // If none of the tags matched any topic, add the default topic
-    if (!(topicNames.size > 0)) {
-      topicNames.add(defaultName);
-    }
+  for (const tag of tags) {
+    const code = normalizeListCode(tag);
+    const matches = legalTopics.filter((topic) =>
+      topic.codes.some((parent) =>
+        code
+          ? matchesListCode(code, parent)
+          : typeof tag === 'string' && tag.startsWith(listPrefix(parent))
+      )
+    );
+    for (const topic of matches) topicNames.add(topic.name);
+    // A form can have an unprovisioned LIST code alongside a mapped one.
+    // Free-text tags alone should not add a second Other listing.
+    if (code && !matches.length) topicNames.add(defaultName);
   }
-
+  if (!topicNames.size) topicNames.add(defaultName);
   return Array.from(topicNames);
 }
 

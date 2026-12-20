@@ -1,3 +1,8 @@
+import {
+  normalizeListCode,
+  matchesListCode,
+  listPrefix,
+} from '../utils/listCodes';
 import { legalTopics } from '../config/topics.config';
 import type { Locale } from '../i18n/messages';
 
@@ -99,12 +104,10 @@ export function matchingTopics(
 ) {
   const scores = new Map<string, number>();
   for (const label of labels) {
+    const id = normalizeListCode(label.id);
+    if (!id) continue;
     for (const topic of legalTopics) {
-      const matches = topic.codes.some((code) => {
-        const parts = code.split('-');
-        while (parts[parts.length - 1] === '00') parts.pop();
-        return label.id === code || label.id.startsWith(parts.join('-') + '-');
-      });
+      const matches = topic.codes.some((code) => matchesListCode(id, code));
       if (matches && interviews[topic.name]?.length) {
         scores.set(
           topic.name,
@@ -119,9 +122,9 @@ export function matchingTopics(
 }
 
 // Compare complete taxonomy segments, not text prefixes (02 and 03 are siblings).
-export function listParts(code: string): string[] {
-  if (!/^[A-Z]{2}(?:-\d{2}){4}$/.test(code)) return [];
-  return code.replace(/(-00)+$/, '').split('-');
+function listParts(code: string): string[] {
+  const normalized = normalizeListCode(code);
+  return normalized ? listPrefix(normalized).split('-') : [];
 }
 
 export function rankFormsByTopics(

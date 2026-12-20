@@ -7,11 +7,17 @@ detailed LIST codes to the canonical category on the same Pages origin.
 The client gets the origin response in one request. Other requests pass
 through. This Worker needs no FETCH credentials or storage.
 
-The category table comes from `src/config/topics.config.ts`. The first
-code in each category names the canonical file. The longest matching
-prefix wins, so appeals have their own endpoint. The Other category
-handles unrecognized prefixes. Redeploy the Worker when changing those
-mappings. Regular catalog updates need only the Pages build.
+The Worker reads the published `/api/v1/index.json` from Pages for code
+requests. This adds one internal lookup and lets changes to jurisdiction
+keys, categories, secondary codes and the fallback take effect as the
+published index refreshes. Only changes to the Worker logic or its route
+require a separate Worker deployment. During an index outage, requests
+pass through to Pages so canonical URLs remain usable.
+
+The first code of each category in `src/config/topics.config.ts` names its
+file. Secondary codes appear in `aliases`. The closest matching ancestor
+wins, with a canonical key taking precedence over an alias at the same
+depth. Unknown LIST prefixes use the index's `fallback_code`.
 
 ## Check and deploy
 

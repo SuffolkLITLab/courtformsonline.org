@@ -105,18 +105,17 @@ retrieval instructions.
   category in `legalTopics` using its first configured code. Every state
   has every category file. The `states` array indicates where a category has
   listings. Empty categories return an empty `resources` array.
-- [Massachusetts eviction example](https://courtformsonline.org/api/v1/ma/HO-02-00-00-00.json)
-  returns the full [Housing category](https://courtformsonline.org/api/v1/ma/HO-00-00-00-00.json).
-  A [Cloudflare Worker](docs/discovery-worker.md) rewrites detailed codes
-  internally. Each response includes its `canonical_url`, so a
-  client can read it in one request. Use each resource's original `list_codes`
-  and description to narrow the results.
-- For direct access to a static export without the Worker, use the longest matching category prefix after removing
-  trailing `-00` segments. For example, `CO-07-02` maps to Appeals within
-  Courts. If no prefix matches, use `fallback_code` (Other topics,
-  `OT-00-00-00-00`). This includes unclassified forms and forms whose tags
-  match no site category. A listing can belong to multiple categories, as on
-  the site.
+- For eviction in Massachusetts, request [Housing](https://courtformsonline.org/api/v1/ma/HO-00-00-00-00.json).
+  Use the full five-part topic key in the URL. The [Cloudflare Worker](docs/discovery-worker.md)
+  also maps detailed codes to categories once its route is active. The
+  response includes the category's `canonical_url`. Check each resource's
+  normalized `list_codes`, description and eligibility for relevance.
+- To resolve a code locally, check `topics` first, then `aliases`. Replace
+  the rightmost nonzero numeric segment with `00` and repeat until a key
+  matches. Use an alias's target code. For example, `CO-07-02-01-00` maps
+  to Appeals at `CO-07-02-00-00`. Use `fallback_code` for unmapped codes.
+  Other topics includes unclassified forms and any listing with at least one
+  unmapped LIST code, even when it also appears in another category.
 - [All Massachusetts listings](https://courtformsonline.org/api/v1/ma/all.json)
   includes forms without LIST codes. Replace `ma` with any jurisdiction key.
 - [Bulk catalog](https://courtformsonline.org/forms.json) contains one resource
@@ -129,3 +128,9 @@ provider, LIST codes and reported languages. Optional fields include
 unknown. State files flag incomplete provider fetches with `partial`. The
 index and bulk catalog list affected states in `partial_states`. Avoid treating
 missing listings in those states as deletions.
+
+Run `npm run build` for production exports. The build fetches each provider
+once with retries and shares a temporary snapshot across Next.js processes.
+This keeps the pages, sitemap and JSON files consistent when a provider is
+unavailable. The snapshot stays outside the public export and is removed
+after the build. Development requests still use live provider data.

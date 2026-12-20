@@ -26,6 +26,9 @@ jobs:
     - name: Run Tests
       run: npm test
         
+    - name: Check the discovery Worker bundle
+      run: npm run discovery:check
+
     - name: Build the project with catalog fixtures
       run: npm run build
       env:

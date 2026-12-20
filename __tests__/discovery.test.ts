@@ -5,7 +5,8 @@ import {
   matchingResources,
 } from '../src/data/discovery';
 
-import { categoryFor } from '../src/config/discoveryTopics';
+import { resolveListCode } from '../src/utils/listCodes';
+import { getTopicNames } from '../src/data/helpers';
 import { legalTopics } from '../src/config/topics.config';
 import { GET as indexRoute } from '../src/app/api/v1/index.json/route';
 import { GET as bulkRoute } from '../src/app/forms.json/route';
@@ -39,7 +40,7 @@ beforeAll(() => {
     Response.json({
       interviews: String(url).includes('suffolklitlab.org')
         ? [
-            interview('General housing', [housing]),
+            interview('General housing', ['h0', 'HO-00', 'ri-03-01']),
             interview(
               'Eviction help',
               [eviction, eviction],
@@ -78,8 +79,9 @@ test('exports one public record per page and keeps unclassified resources', asyn
 
 test('resolves detailed codes to complete site categories', async () => {
   const state = await loadState('ma');
+  const index = discoveryIndex([state]);
   const titles = (code: string) =>
-    matchingResources(state, code)
+    matchingResources(state, resolveListCode(code, index))
       .map((r) => r.title)
       .sort();
   expect(titles(housing)).toEqual([
@@ -92,16 +94,33 @@ test('resolves detailed codes to complete site categories', async () => {
   expect(titles(eviction)).toEqual(titles(housing));
   expect(titles('FA-00-00-00-00')).toEqual(['Guardianship']);
   expect(titles('ES-00-00-00-00')).toEqual(['Guardianship']);
-  expect(categoryFor('CO-07-02-01-00').name).toBe('appeals');
-  expect(categoryFor('H0-06-06-01-00').name).toBe('housing');
+  expect(resolveListCode('CO-07-02-01-00', index)).toBe('CO-07-02-00-00');
+  expect(
+    state.resources.find((r) => r.title === 'General housing')?.list_codes
+  ).toEqual([housing, 'RI-03-01-00-00']);
+  for (const topic of legalTopics) {
+    for (const code of topic.codes) {
+      const canonical = resolveListCode(code, index);
+      const owner = legalTopics.find((t) => t.codes[0] === canonical);
+      expect(getTopicNames([code])).toContain(owner?.name);
+    }
+  }
 });
 
 test('unmapped LIST topics return the same Other group as unclassified forms', async () => {
   const state = await loadState('ma');
   const other = matchingResources(state, 'OT-00-00-00-00');
-  expect(other.map((r) => r.title).sort()).toEqual(['Accessibility', 'Other']);
-  expect(matchingResources(state, 'RI-03-02-04-00')).toEqual(other);
-  expect(matchingResources(state, 'ZZ-00-00-00-00')).toEqual(other);
+  expect(other.map((r) => r.title).sort()).toEqual([
+    'Accessibility',
+    'General housing',
+    'Other',
+  ]);
+  const index = discoveryIndex([state]);
+  for (const code of ['RI-03-02-04-00', 'ZZ-00-00-00-00']) {
+    expect(matchingResources(state, resolveListCode(code, index))).toEqual(
+      other
+    );
+  }
 });
 
 test('indexes every configured topic and reports partial data', async () => {

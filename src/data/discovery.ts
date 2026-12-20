@@ -5,8 +5,8 @@ import {
   fetchInterviews,
   type FetchInterviewsResult,
 } from './fetchInterviewData';
-import { categories, categoryFor, other } from '../config/discoveryTopics';
-import { listParts } from './formSearch';
+import { aliases, categories, other } from '../config/discoveryTopics';
+import { normalizeListCode } from '../utils/listCodes';
 
 const site =
   (process.env.NEXT_PUBLIC_SITE_URL || 'https://courtformsonline.org').replace(
@@ -26,9 +26,9 @@ export function stateCatalog(state: string, result: FetchInterviewsResult) {
       const m = form.metadata;
       const codes = [
         ...new Set(
-          [...m.LIST_topics, ...form.tags].filter(
-            (code) => listParts(code).length
-          )
+          [...m.LIST_topics, ...form.tags]
+            .map(normalizeListCode)
+            .filter((code): code is string => !!code)
         ),
       ].sort();
       return [
@@ -96,18 +96,19 @@ export function discoveryIndex(catalog: Catalog[]) {
         },
       ])
     ),
+    aliases,
     fallback_code: other.code,
     resource_url: resourceUrl('{jurisdiction}', '{list_code}'),
     catalog_url: site + '/forms.json',
     instructions:
-      'Use the longest matching listed prefix after removing trailing -00 segments, or fallback_code for unmapped topics. Every category exists in every jurisdiction. Each topic lists states with results. Even detailed LIST codes return the entire category, usually a top-level topic. Results can be numerous and unrelated to the request. Check each resource’s title, description, list_codes and eligibility against the user’s goal, role and case stage. Recommend only clear matches. If none fit, say so. Use all for every listing in a state.',
+      'Use the full five-part key from topics in the URL, e.g. HO-00-00-00-00 for eviction. To map a detailed code, replace the rightmost nonzero number with 00 repeatedly until a topic or alias matches. For aliases use the target code. Use fallback_code for unmapped topics. Every category exists in every jurisdiction. Each topic lists states with results. Even detailed LIST codes return the entire category, usually a top-level topic. Results can be numerous and unrelated to the request. Check each resource’s title, description, list_codes and eligibility against the user’s goal, role and case stage. Recommend only clear matches. Before reporting no match, check the state’s all.json for additional listings and flag partial data. Use all for every listing in a state.',
     partial_states: catalog.filter((c) => c.partial).map((c) => c.state),
   };
 }
 
 export function matchingResources(catalog: Catalog, code: string) {
   if (code === 'all') return catalog.resources;
-  return catalog.groups.get(categoryFor(code).code) || [];
+  return catalog.groups.get(code) || [];
 }
 
 export function resourceUrl(state: string, code: string) {
