@@ -7,6 +7,6 @@
 
 Choose the user's jurisdiction. Each topic lists the states with results. A detailed LIST code returns the whole category, identified by canonical_url. For example, /api/v1/ma/HO-02-00-00-00.json returns Massachusetts Housing, the same as /api/v1/ma/HO-00-00-00-00.json.
 
-For codes outside the published taxonomy, use the longest matching index prefix after stripping trailing -00 segments. If none matches, use fallback_code (Other topics, OT-00-00-00-00). Use /api/v1/ma/all.json for every Massachusetts listing.
+To request a category directly, use the longest matching index prefix after stripping trailing -00 segments. If none matches, use fallback_code (Other topics, OT-00-00-00-00). Use /api/v1/ma/all.json for every Massachusetts listing.
 
 Narrow the results using list_codes, descriptions and eligibility. Share the resource's Court Forms Online URL so the user can review the form before starting. A partial response means some provider data was unavailable.

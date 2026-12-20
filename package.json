@@ -13,6 +13,8 @@
     "prepare": "husky install",
     "test": "jest",
     "test:watch": "jest --watch",
+    "discovery:check": "wrangler deploy --dry-run --config workers/list-discovery/wrangler.jsonc",
+    "discovery:deploy": "wrangler deploy --config workers/list-discovery/wrangler.jsonc",
     "worker:dev": "wrangler dev --config workers/form-search/wrangler.jsonc --port 8787",
     "worker:deploy": "wrangler deploy --config workers/form-search/wrangler.jsonc"
   },
@@ -30,7 +32,6 @@
     "@types/react-bootstrap": "^0.32.32",
     "@types/react-dom": "18.2.4",
     "bootstrap": "^5.2.3",
-    "csv-parse": "^7.0.3",
     "eslint-config-next": "14.1.4",
     "gray-matter": "^4.0.3",
     "he": "^1.2.0",

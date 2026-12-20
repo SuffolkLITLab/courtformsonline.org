@@ -1,12 +1,11 @@
 /** @jest-environment node */
 import {
   discoveryIndex,
-  categoryFor,
-  taxonomyCodes,
   loadState,
   matchingResources,
 } from '../src/data/discovery';
 
+import { categoryFor } from '../src/config/discoveryTopics';
 import { legalTopics } from '../src/config/topics.config';
 import { GET as indexRoute } from '../src/app/api/v1/index.json/route';
 import { GET as bulkRoute } from '../src/app/forms.json/route';
@@ -117,15 +116,19 @@ test('indexes every configured topic and reports partial data', async () => {
   expect(index.partial_states).toEqual(['me']);
 });
 
-test('exports the complete taxonomy per state and identifies the canonical category', async () => {
+test('exports only canonical categories and all.json per state', async () => {
   const index = await (await indexRoute()).json();
   const bulk = await (await bulkRoute()).json();
   const routes = new Set(
     (await generateStaticParams()).map(({ state, file }) => state + '/' + file)
   );
+  expect(routes.size).toBe(
+    Object.keys(index.jurisdictions).length * (legalTopics.length + 1)
+  );
+  expect(routes.has('ma/' + defense + '.json')).toBe(false);
   for (const state of Object.keys(index.jurisdictions)) {
     expect(
-      ['all', ...taxonomyCodes, ...Object.keys(index.topics)].every((code) =>
+      ['all', ...Object.keys(index.topics)].every((code) =>
         routes.has(state + '/' + code + '.json')
       )
     ).toBe(true);
@@ -139,12 +142,8 @@ test('exports the complete taxonomy per state and identifies the canonical categ
     expect(response.headers.get('content-type')).toContain('application/json');
     return response.json();
   }
-  const result = await query(defense);
-  expect(result).toEqual(await query(housing));
+  const result = await query(housing);
   expect(result.canonical_url).toMatch(/ma\/HO-00-00-00-00.json$/);
   expect(result.resources).toHaveLength(4);
   expect(bulk.resources).toEqual(expect.arrayContaining(result.resources));
-  expect(await query('RI-03-02-04-00')).toEqual(
-    await query(index.fallback_code)
-  );
 });

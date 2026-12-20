@@ -107,11 +107,11 @@ retrieval instructions.
   listings. Empty categories return an empty `resources` array.
 - [Massachusetts eviction example](https://courtformsonline.org/api/v1/ma/HO-02-00-00-00.json)
   returns the full [Housing category](https://courtformsonline.org/api/v1/ma/HO-00-00-00-00.json).
-  Detailed codes in the bundled LIST taxonomy and public catalog are static
-  aliases. Each returns the category response with its `canonical_url`, so a
+  A [Cloudflare Worker](docs/discovery-worker.md) rewrites detailed codes
+  internally. Each response includes its `canonical_url`, so a
   client can read it in one request. Use each resource's original `list_codes`
   and description to narrow the results.
-- For a newer code, use the longest matching category prefix after removing
+- For direct access to a static export without the Worker, use the longest matching category prefix after removing
   trailing `-00` segments. For example, `CO-07-02` maps to Appeals within
   Courts. If no prefix matches, use `fallback_code` (Other topics,
   `OT-00-00-00-00`). This includes unclassified forms and forms whose tags
